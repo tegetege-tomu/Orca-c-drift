@@ -38,6 +38,7 @@ typedef enum {
   Role_output_port,
   Role_comment,
   Role_cursor,
+  Role_grid,
   Role_count,
 } Role;
 
