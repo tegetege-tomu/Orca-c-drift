@@ -1,7 +1,6 @@
 #pragma once
 #include "base.h"
 #include <ncurses.h>
-#include <type_traits>
 
 // themes from the electron version -ish
 // https://github.com/hundredrabbits/Themes
@@ -33,11 +32,16 @@ typedef struct {
 
 typedef enum {
   /// TODO
-  Dummy_role_1,
+  Role_glyph, // the non-operator characters like numbers, bang etc
+  Role_operator,
+  Role_input_port,
+  Role_output_port,
+  Role_comment,
+  Role_cursor,
   Role_count,
 } Role;
 
-attr_t theme_role_attrs[Role_count]; //extern?
+extern attr_t theme_role_attrs[Role_count]; //extern?
 
 static attr_t role_attr(Role r) { //INLINE?
   return theme_role_attrs[r];
@@ -53,4 +57,4 @@ char const *theme_load(char const *name_path, Theme *out);
 char const *theme_apply(Theme const *theme);
 
 // List the available themes
-char const theme_builtin[]; //need to extern? should in .h or .c file?
+extern char const theme_builtin[]; //extern and in .c?
