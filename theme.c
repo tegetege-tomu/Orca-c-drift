@@ -33,6 +33,15 @@ char const theme_builtin_names[] = "classic light"; ///TODO
 void theme_roles_init_classic(void) {
 
   ///TODO
+  theme_role_attrs[Role_glyph] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_operator] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_input_port] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_output_port] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_comment] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_cursor] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_grid] = A_bold | fg_bg(C_black, C_cyan);
+  theme_role_attrs[Role_glyph] = A_bold | Cdef_normal;
+  theme_role_attrs[Role_unknown] = A_bold | fg_bg(C_red, C_natural);
 }
 
 char const *theme_load(char const *name_path, Theme *out) {

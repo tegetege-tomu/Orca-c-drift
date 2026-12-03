@@ -39,6 +39,9 @@ typedef enum {
   Role_comment,
   Role_cursor,
   Role_grid,
+  Role_unknown,
+  Role_haste,
+  Role_locked,
   Role_count,
 } Role;
 

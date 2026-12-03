@@ -2,16 +2,17 @@
 #include "field.h"
 #include "gbuffer.h"
 #include "osc_out.h"
-#include "oso.h"
 #include "sim.h"
 #include "sysmisc.h"
 #include "term_util.h"
+#include "theme.h"
+#include "thirdparty/oso.h" //added thirdparty path
 #include "vmio.h"
 #include <getopt.h>
 #include <locale.h>
 
 #define SOKOL_IMPL
-#include "sokol_time.h"
+#include "thirdparty/sokol_time.h" //added thirdparty path
 #undef SOKOL_IMPL
 
 #ifdef FEAT_PORTMIDI
@@ -104,27 +105,33 @@ static Glyph_class glyph_class_of(Glyph glyph) {
 
 static attr_t term_attrs_of_cell(Glyph g, Mark m) {
   Glyph_class gclass = glyph_class_of(g);
-  attr_t attr = A_normal;
+  //attr_t attr = A_normal;
+  Role role = Role_glyph;
   switch (gclass) {
   case Glyph_class_unknown:
-    attr = A_bold | fg_bg(C_red, C_natural);
+    role = Role_unknown;
+    // attr = A_bold | fg_bg(C_red, C_natural);
     break;
   case Glyph_class_grid:
-    attr = A_bold | fg_bg(C_black, C_natural);
+    role = Role_grid;
+    // attr = A_bold | fg_bg(C_black, C_natural);
     break;
   case Glyph_class_comment:
-    attr = A_dim | Cdef_normal;
+    role = Role_comment;
+    // attr = A_dim | Cdef_normal;
     break;
   case Glyph_class_uppercase:
-    attr = A_normal | fg_bg(C_black, C_cyan);
+    role = Role_operator;
+    // attr = A_normal | fg_bg(C_black, C_cyan);
     break;
   case Glyph_class_lowercase:
   case Glyph_class_movement:
   case Glyph_class_numeric:
-    attr = A_bold | Cdef_normal;
-    break;
+    // attr = A_bold | Cdef_normal;
+    // break;
   case Glyph_class_bang:
-    attr = A_bold | Cdef_normal;
+    // attr = A_bold | Cdef_normal;
+    role = Role_glyph;
     break;
   }
   if (gclass != Glyph_class_comment) {
