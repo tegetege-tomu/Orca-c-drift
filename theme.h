@@ -47,14 +47,14 @@ typedef enum {
 
 extern attr_t theme_role_attrs[Role_count]; //extern?
 
-static attr_t role_attr(Role r) { //INLINE?
+static inline attr_t role_attr(Role r) { //INLINE?
   return theme_role_attrs[r];
 }
 
 // Classic as in usual
 void theme_roles_init_classic(void);
 
-// Load // NB fptr
+// Load
 char const *theme_load(char const *name_path, Theme *out);
 
 // Apply the theme (return NULL if succeed) or default to classic and ret reason

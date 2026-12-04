@@ -3398,6 +3398,8 @@ int main(int argc, char **argv) {
   curs_set(0);             // Hide the terminal cursor
   set_escdelay(1);         // Short delay before triggering escape
   term_util_init_colors(); // Our color init routine
+  theme_roles_init_classic();
+  ///TODO
   mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
   if (has_mouse()) // no waiting for distinguishing click from press
     mouseinterval(0);
