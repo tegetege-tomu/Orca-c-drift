@@ -25,26 +25,31 @@ static Builtin_theme const builtins[] = {
     {"light",
      {0xeeeeee, 0x0a0a0a, 0x4a4a4a, 0x6a6a6a, 0x111111, 0xa1a1a1, 0xc1c1c1,
       0xffffff, 0xffb545}},
-    ///TODO
+    ///TODO //need more!
 };
 
-char const theme_builtin_names[] = "classic light"; ///TODO
+char const theme_builtin_names[] = "classic light"; ///TODO //more more more!!!
 
 static Theme_rgb rgb_of_hex(U32 h) {
   return (Theme_rgb){(U8)(h >> 16), (U8)(h >> 8), (U8)h};
 }
 
+// SVG parsing etc , id="slot", read fill="#rgb"
 static int hexval(char c) {
   ///TODO
+  return -1;
 }
 
+// parse "#rrggbb" or "#rgb" or else return false on bad input
 static bool parse_hex_colour(char const *s, Theme_rgb *out) {
   ///TODO
+  return false;
 }
 
 // find the element whose id is exactly `name` then its fill attribute
 static bool svg_find_fill(char const *doc, char const *name, Theme_rgb *out) {
   ///TODO
+  return false;
 }
 
 void theme_roles_init_classic(void) {
@@ -89,10 +94,45 @@ char const *theme_load(char const *name_path, Theme *out) {
   return NULL;
 }
 
+// colour resolution
+// nearest xterm-256 index ->
+// indexes 16..231 are a 6x6x6 cube with channel levels {0,95,135,175,215,255};
+// 232..255 are greys 8,18,...,238.
+static int cube_level(int v) {
+  ///TODO
+  return -1;
+}
+
+// via redmean crude approximation
+static int dist2(int r0, int g0, int b0, int r1, int g1, int b1) {
+  /// TODO
+  return -1;
+}
+
+//
+static int xterm256_of(Theme_rgb c) {
+  /// TODO
+  return -1;
+}
+
+// 3 choices
 typedef enum { Mode_none, Mode_256, Mode_direct } Colour_mode;
+
+// set to xterm256
+static int resolve(Colour_mode m, Theme_rgb c) {
+  /// TODO
+  return -1;
+}
+
+// REALLY COMPLICATED? need the pairs functions from other library?
+static bool set_pair(int pair, int fg, int bg) {
+  /// TODO
+  return false;
+}
 
 enum { Theme_pair_base = 128 };
 
+// the big one
 char const *theme_apply(Theme const *theme) {
 
   ///TODO
