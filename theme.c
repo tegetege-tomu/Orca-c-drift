@@ -3,6 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(NCURSES_VERSION_MAJOR) && NCURSES_VERSION_MAJOR >= 6 &&            \
+    defined(NCURSES_EXT_COLORS)
+#define THEME_HAVE_EXT_COLORS 1
+#else
+#define THEME_HAVE_EXT_COLORS 0
+#endif
+
 attr_t theme_role_attrs[Role_count];
 /*
 //use instead of the hex?
@@ -42,7 +49,7 @@ static Builtin_theme const builtins[] = {
     ///TODO //need more!
 };
 
-extern char const theme_builtin_names[] =
+char const theme_builtin_names[] =
     "classic light"; ///TODO //more more more!!! //extern?
 
 static Theme_rgb rgb_of_hex(U32 h) {
@@ -154,21 +161,42 @@ char const *theme_load(char const *name_path, Theme *out) {
 // nearest xterm-256 index ->
 // indexes 16..231 are a 6x6x6 cube with channel levels {0,95,135,175,215,255};
 // 232..255 are greys 8,18,...,238.
-static int cube_level(int v) {
-  ///TODO
-  return -1;
+static int cube_level(int l) {
+  if (l < 48) {
+    return 0;
+  }
+
+  if (l < 215) {
+    return 1;
+  }
+
+  return (l - 35) / 40;
 }
 
-// via redmean crude approximation
+// via redmean crude approximation (perceptual distance)
 static int dist2(int r0, int g0, int b0, int r1, int g1, int b1) {
-  /// TODO
-  return -1;
+  int rm = (r0 + r1) / 2;
+  int dr = r0 - r1;
+  int dg = g0 - g1;
+  int db = b0 - b1;
+  return (((512 + rm) * dr * dr) >> 8) + 4 * dg * dg +
+         (((767 - rm) * db * db) >> 8);
 }
 
-//
+// to xterm rgb
 static int xterm256_of(Theme_rgb c) {
-  /// TODO
-  return -1;
+  static int const lv[6] = {0, 95, 135, 175, 215, 255};
+  int ri = cube_level(c.r), gi = cube_level(c.g), bi = cube_level(c.b);
+  int cube_idx = 16 + 36 * ri + 6 * gi + bi;
+  int cube_d = dist2(c.r, c.g, c.b, lv[ri], lv[gi], lv[bi]);
+  int avg = (c.r + c.g + c.b) / 3;
+  int gi2 = avg < 8 ? 0 : avg > 238 ? 23 : (avg - 8 + 5) / 10;
+  int gv = 8 + 10 * gi2;
+  int grey_d = dist2(c.r, c.g, c.b, gv, gv, gv);
+  if (grey_d < cube_d) {
+    return 232 + gi2;
+  }
+  return cube_idx;
 }
 
 // 3 choices
@@ -176,14 +204,19 @@ typedef enum { Mode_none, Mode_256, Mode_direct } Colour_mode;
 
 // set to xterm256
 static int resolve(Colour_mode m, Theme_rgb c) {
-  /// TODO
-  return -1;
+  if (m == Mode_direct) {
+    return (int)((U32)c.r << 16 | (U32)c.g << 8 | c.b);
+  }
+  return xterm256_of(c);
 }
 
-// REALLY COMPLICATED? need the pairs functions from other library?
+// need the pairs functions NEED THE MACROS
 static bool set_pair(int pair, int fg, int bg) {
-  /// TODO
-  return false;
+#if THEME_HAVE_EXT_COLORS
+  return init_extended_pair(pair, fg, bg) != ERR;
+#else
+  return init_pair((short)pair, (short)fg, (short)bg) != ERR;
+#endif
 }
 
 enum { Theme_pair_base = 128 };
