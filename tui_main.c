@@ -138,22 +138,27 @@ static attr_t term_attrs_of_cell(Glyph g, Mark m) {
     if ((m & (Mark_flag_lock | Mark_flag_input)) ==
         (Mark_flag_lock | Mark_flag_input)) {
       // Standard locking input
-      attr = A_normal | Cdef_normal;
+      // attr = A_normal | Cdef_normal;
+      role = Role_input;
     } else if ((m & Mark_flag_input) == Mark_flag_input) {
       // Non-locking input
-      attr = A_normal | Cdef_normal;
+      // attr = A_normal | Cdef_normal;
+      role = Role_input;
     } else if (m & Mark_flag_lock) {
       // Locked only
-      attr = A_dim | Cdef_normal;
+      // attr = A_dim | Cdef_normal;
+      role = Role_locked;
     }
   }
   if (m & Mark_flag_output) {
-    attr = A_reverse;
+    // attr = A_reverse;
+    role = Role_output;
   }
   if (m & Mark_flag_haste_input) {
-    attr = A_bold | fg_bg(C_cyan, C_natural);
+    // attr = A_bold | fg_bg(C_cyan, C_natural);
+    role = Role_haste;
   }
-  return attr;
+  return role_attr(role);
 }
 
 typedef enum {
@@ -211,7 +216,8 @@ staticni void draw_grid_cursor(WINDOW *win, int draw_y, int draw_x, int draw_h,
     return;
   if (draw_y >= draw_h || draw_x >= draw_w)
     return;
-  attr_t const curs_attr = A_reverse | A_bold | fg_bg(C_yellow, C_natural);
+  attr_t const curs_attr = role_attr(Role_cursor);
+  // attr_t const curs_attr = A_reverse | A_bold | fg_bg(C_yellow, C_natural);
   if (offset_y <= cursor_y && offset_x <= cursor_x) {
     Usz cdraw_y = cursor_y - offset_y + (Usz)draw_y;
     Usz cdraw_x = cursor_x - offset_x + (Usz)draw_x;

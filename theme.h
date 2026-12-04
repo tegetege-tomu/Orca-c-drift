@@ -32,16 +32,16 @@ typedef struct {
 
 typedef enum {
   /// TODO
-  Role_glyph, // the non-operator characters like numbers, bang etc
-  Role_operator,
-  Role_input_port,
-  Role_output_port,
+  Role_glyph,    // the non-operator characters like numbers, bang etc
+  Role_operator, // "uppercase"
+  Role_input,    // not actual port, the slot below-right of operator
+  Role_output,   //the output ie where the colours are reversed?
   Role_comment,
   Role_cursor,
-  Role_grid,
-  Role_unknown,
-  Role_haste,
-  Role_locked,
+  Role_grid,    // . and +
+  Role_unknown, // missing or not understood
+  Role_haste,   // name from the tui, param input ie slot left of operator
+  Role_locked,  // whatever "locked" means re a cell
   Role_count,
 } Role;
 
