@@ -38,7 +38,6 @@ typedef struct {
 
 // from electron version
 // default is (client.js install(): theme.default); here "classic"
-// some others include "light", "apollo" etc
 static Builtin_theme const builtins[] = {
     {"classic",
      {0x000000, 0xffffff, 0x777777, 0x444444, 0x000000, 0xeeeeee, 0x72dec2,
@@ -46,11 +45,21 @@ static Builtin_theme const builtins[] = {
     {"light",
      {0xeeeeee, 0x0a0a0a, 0x4a4a4a, 0x6a6a6a, 0x111111, 0xa1a1a1, 0xc1c1c1,
       0xffffff, 0xffb545}},
-    ///TODO //need more!
+    {"apollo",
+     {0x29272b, 0xffffff, 0xe47464, 0x66606b, 0x000000, 0x000000, 0x201e21,
+      0x322e33, 0xe47464}},
+    {"noir",
+     {0x222222, 0xffffff, 0xcccccc, 0x999999, 0xffffff, 0x888888, 0x666666,
+      0x444444, 0x000000}},
+    {"gotham",
+     {0x0a0f14, 0xffffff, 0x98d1ce, 0xedb54b, 0xc33027, 0x093748, 0x081f2d,
+      0x10151b, 0x8faf9f}},
+    {"zenburn",
+     {0x464646, 0xdcdccc, 0xdca3a3, 0x7f9f7f, 0x000d18, 0x262626, 0x333333,
+      0x3f3f3f, 0x8faf9f}},
 };
 
-char const theme_builtin_names[] =
-    "classic light"; ///TODO //more more more!!! //extern?
+char const theme_builtin_names[] = "classic light apollo noir gotham zenburn";
 
 static Theme_rgb rgb_of_hex(U32 h) {
   return (Theme_rgb){(U8)(h >> 16), (U8)(h >> 8), (U8)h};
@@ -229,5 +238,3 @@ char const *theme_apply(Theme const *theme) {
   theme_roles_init_classic();
   return "Custom themes not yet implemented";
 }
-
-// extern char const theme_builtin[] = {"classic", NULL};

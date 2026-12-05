@@ -31,7 +31,6 @@ typedef struct {
 // what roles are used by renderer
 
 typedef enum {
-  /// TODO
   Role_glyph,    // the non-operator characters like numbers, bang etc
   Role_operator, // "uppercase"
   Role_input,    // not actual port, the slot below-right of operator
@@ -61,4 +60,4 @@ char const *theme_load(char const *name_path, Theme *out);
 char const *theme_apply(Theme const *theme);
 
 // List the available themes
-extern char const theme_builtin[]; //extern and in .c?
+extern char const theme_builtin[]; //extern and in .c
