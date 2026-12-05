@@ -2,16 +2,17 @@
 #include "field.h"
 #include "gbuffer.h"
 #include "osc_out.h"
-#include "oso.h"
 #include "sim.h"
 #include "sysmisc.h"
 #include "term_util.h"
+#include "theme.h"
+#include "thirdparty/oso.h" //added thirdparty path
 #include "vmio.h"
 #include <getopt.h>
 #include <locale.h>
 
 #define SOKOL_IMPL
-#include "sokol_time.h"
+#include "thirdparty/sokol_time.h" //added thirdparty path
 #undef SOKOL_IMPL
 
 #ifdef FEAT_PORTMIDI
@@ -104,49 +105,60 @@ static Glyph_class glyph_class_of(Glyph glyph) {
 
 static attr_t term_attrs_of_cell(Glyph g, Mark m) {
   Glyph_class gclass = glyph_class_of(g);
-  attr_t attr = A_normal;
+  //attr_t attr = A_normal;
+  Role role = Role_glyph;
   switch (gclass) {
   case Glyph_class_unknown:
-    attr = A_bold | fg_bg(C_red, C_natural);
+    role = Role_unknown;
+    // attr = A_bold | fg_bg(C_red, C_natural);
     break;
   case Glyph_class_grid:
-    attr = A_bold | fg_bg(C_black, C_natural);
+    role = Role_grid;
+    // attr = A_bold | fg_bg(C_black, C_natural);
     break;
   case Glyph_class_comment:
-    attr = A_dim | Cdef_normal;
+    role = Role_comment;
+    // attr = A_dim | Cdef_normal;
     break;
   case Glyph_class_uppercase:
-    attr = A_normal | fg_bg(C_black, C_cyan);
+    role = Role_operator;
+    // attr = A_normal | fg_bg(C_black, C_cyan);
     break;
   case Glyph_class_lowercase:
   case Glyph_class_movement:
   case Glyph_class_numeric:
-    attr = A_bold | Cdef_normal;
-    break;
+    // attr = A_bold | Cdef_normal;
+    // break;
   case Glyph_class_bang:
-    attr = A_bold | Cdef_normal;
+    // attr = A_bold | Cdef_normal;
+    role = Role_glyph;
     break;
   }
   if (gclass != Glyph_class_comment) {
     if ((m & (Mark_flag_lock | Mark_flag_input)) ==
         (Mark_flag_lock | Mark_flag_input)) {
       // Standard locking input
-      attr = A_normal | Cdef_normal;
+      // attr = A_normal | Cdef_normal;
+      role = Role_input;
     } else if ((m & Mark_flag_input) == Mark_flag_input) {
       // Non-locking input
-      attr = A_normal | Cdef_normal;
+      // attr = A_normal | Cdef_normal;
+      role = Role_input;
     } else if (m & Mark_flag_lock) {
       // Locked only
-      attr = A_dim | Cdef_normal;
+      // attr = A_dim | Cdef_normal;
+      role = Role_locked;
     }
   }
   if (m & Mark_flag_output) {
-    attr = A_reverse;
+    // attr = A_reverse;
+    role = Role_output;
   }
   if (m & Mark_flag_haste_input) {
-    attr = A_bold | fg_bg(C_cyan, C_natural);
+    // attr = A_bold | fg_bg(C_cyan, C_natural);
+    role = Role_haste;
   }
-  return attr;
+  return role_attr(role);
 }
 
 typedef enum {
@@ -204,7 +216,8 @@ staticni void draw_grid_cursor(WINDOW *win, int draw_y, int draw_x, int draw_h,
     return;
   if (draw_y >= draw_h || draw_x >= draw_w)
     return;
-  attr_t const curs_attr = A_reverse | A_bold | fg_bg(C_yellow, C_natural);
+  attr_t const curs_attr = role_attr(Role_cursor);
+  // attr_t const curs_attr = A_reverse | A_bold | fg_bg(C_yellow, C_natural);
   if (offset_y <= cursor_y && offset_x <= cursor_x) {
     Usz cdraw_y = cursor_y - offset_y + (Usz)draw_y;
     Usz cdraw_x = cursor_x - offset_x + (Usz)draw_x;
@@ -3385,6 +3398,8 @@ int main(int argc, char **argv) {
   curs_set(0);             // Hide the terminal cursor
   set_escdelay(1);         // Short delay before triggering escape
   term_util_init_colors(); // Our color init routine
+  theme_roles_init_classic();
+  ///TODO
   mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
   if (has_mouse()) // no waiting for distinguishing click from press
     mouseinterval(0);
