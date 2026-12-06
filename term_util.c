@@ -1,5 +1,5 @@
 #include "term_util.h"
-#include "oso.h"
+#include "thirdparty/oso.h"
 #include <ctype.h>
 #include <form.h>
 
@@ -514,12 +514,23 @@ ORCA_NOINLINE static void qmenu_drive_upordown(Qmenu *qm, bool downwards) {
 found:;
   Usz current = starting;
   for (;;) {
-    if (downwards && current < n - 1)
-      current++;
-    else if (!downwards && current > 0)
-      current--;
+    if (downwards) {
+      if (current == n - 1) {
+        current = 0;
+      } else {
+        current++;
+      }
+    } else {
+      if (current == 0) {
+        current = n - 1;
+      } else {
+        current--;
+      }
+    }
+    
     if (current == starting)
       break;
+
     if (!items[current].is_spacer)
       break;
   }

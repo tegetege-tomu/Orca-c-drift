@@ -200,7 +200,7 @@ static int cube_level(int l) {
     return 0;
   }
 
-  if (l < 215) {
+  if (l < 115) {
     return 1;
   }
 
@@ -261,7 +261,7 @@ struct {
   Theme_slot fg;
   Theme_slot bg;
   attr_t extra;
-} const map[] = {
+} static const map[] = {
   {Role_glyph, Theme_slot_f_high, Theme_slot_background, A_bold},
   {Role_operator, Theme_slot_f_low, Theme_slot_b_med, A_normal},
   {Role_input, Theme_slot_b_high, Theme_slot_background, A_normal},
@@ -284,8 +284,7 @@ char const *theme_apply(Theme const *theme) {
   Colour_mode mode = Mode_none;
   if (COLORS >= 0x1000000 && THEME_HAVE_EXT_COLORS) {
     mode = Mode_direct;
-  }
-  if (COLORS >= 256) {
+  } else if (COLORS >= 256) {
     mode = Mode_256;
   }
   if (mode == Mode_none) {
@@ -293,7 +292,7 @@ char const *theme_apply(Theme const *theme) {
   }
   if (COLOR_PAIRS < Theme_pair_base + Role_count) {
     return "terminal has too few colour pairs"; // don't know what in this case
-  }
+  } // also check that the legacy colour-pair range doesn’t overlap?
 
   int c[Theme_slot_count];
   for (int s = 0; s < Theme_slot_count; ++s) {

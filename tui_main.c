@@ -58,6 +58,9 @@ fprintf(stderr,
 "        Set MIDI to be sent via OSC formatted for Plogue Bidule.\n"
 "        The path argument is the path of the Plogue OSC MIDI device.\n"
 "        Example: /OSC_MIDI_0/MIDI\n"
+"\n"
+"press '?' during use to see list of keyboard controls"
+"\n"
 );} // clang-format on
 
 typedef enum {
@@ -2203,6 +2206,9 @@ static void push_controls_msg(void) {
       {"Ctrl+F", "Frame Step Forward"},
       {"Ctrl+R", "Reset Frame Number"},
       {"Ctrl+I or Insert", "Append/Overwrite Mode"},
+      {"Ctrl+O", "Open"},
+      {"Ctrl+E", "Event list"},
+      {"Ctrl+G", "Operator guide"},
       // {"/", "Key Trigger Mode"},
       {"' (quote)", "Rectangle Selection Mode"},
       {"Shift+Arrow Keys", "Adjust Rectangle Selection"},
@@ -3829,6 +3835,9 @@ event_loop:;
   case 561: // shift-control-right
     ged_modify_selection_size(&t.ged, 0, (int)t.ged.ruler_spacing_x);
     break;
+    
+///@TODO
+// needs to be fixed
 
   // Move cursor further if control is held
   case 566: // control-up
