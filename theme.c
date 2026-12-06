@@ -117,9 +117,34 @@ static bool parse_hex_colour(char const *s, Theme_rgb *out) {
 }
 
 // find the element whose id is exactly `name` then its fill attribute
-// the actual pain in the ass
 static bool svg_find_fill(char const *doc, char const *name, Theme_rgb *out) {
-  ///TODO
+  int namelen = strlen(name);
+  for (char const *p = doc; (p = strstr(p, "id=")) != NULL; p += 3) {
+    char q = p[3];
+    if (q != '"' && q != '\'') {
+      continue;
+    }
+    if (strncmp(p + 4, name, namelen) != 0 || p[4 + namelen] != q) {
+      continue;
+    }
+    // bounds: last < and first >
+    char const *open = p;
+    while (open > doc && *open != '<') {
+      --open;
+    }
+    
+    char const *close = strchr(p, '>');
+    if (!close) {
+      return false;
+    }
+
+    for (char const *f = open; f < close; ++f) {
+      if (strncmp(f, "fill=", 5) == 0 && (f[5] == '"' || f[5] == '\'')) {
+        return parse_hex_colour(f + 6, out);
+      }
+    }
+    return false;
+  }
   return false;
 }
 
@@ -276,9 +301,26 @@ char const *theme_apply(Theme const *theme) {
   }
   int const bg = c[Theme_slot_background];
 
-  // repaint colours?
-  ///TODO
-
+  // repaint colours
+  assume_default_colors(c[Theme_slot_f_high], bg);
+  for (int ifg = 0; ifg < Colors_count; ++ifg) {
+    for (int ibg = 0; ibg < Colors_count; ++ibg) {
+      int f;
+      int b;
+      if (ifg == 0) {
+        f = c[Theme_slot_f_high];
+      } else {
+        f = ifg - 1;
+      }
+      if (ibg == 0) {
+        b = bg;
+      } else {
+        b = ibg - 1;
+      }
+      set_pair(1 + ifg * Colors_count + ibg, f, b);
+    }
+  }
+    
   // one pair per each role
   for (int i = 0; i < sizeof(map) / sizeof(map[0]); ++i) {
     int pair = Theme_pair_base + (int)map[i].role;
