@@ -230,11 +230,69 @@ static bool set_pair(int pair, int fg, int bg) {
 
 enum { Theme_pair_base = 128 };
 
+// like makeTheme() from Elektron
+struct {
+  Role role;
+  Theme_slot fg;
+  Theme_slot bg;
+  attr_t extra;
+} const map[] = {
+  {Role_glyph, Theme_slot_f_high, Theme_slot_background, A_bold},
+  {Role_operator, Theme_slot_f_low, Theme_slot_b_med, A_normal},
+  {Role_input, Theme_slot_b_high, Theme_slot_background, A_normal},
+  {Role_output, Theme_slot_f_low, Theme_slot_b_high, A_normal},
+  {Role_comment, Theme_slot_f_low, Theme_slot_background, A_normal},
+  {Role_cursor, Theme_slot_f_inv, Theme_slot_b_inv, A_bold},
+  {Role_grid, Theme_slot_f_low, Theme_slot_background, A_normal},
+  {Role_locked, Theme_slot_f_med, Theme_slot_background, A_normal},
+  {Role_unknown, Theme_slot_b_inv, Theme_slot_background, A_bold},
+  {Role_haste, Theme_slot_b_med, Theme_slot_background, A_bold},
+};
+
 // the big one
 char const *theme_apply(Theme const *theme) {
 
+  if (!has_colors()) {
+    return "term no colour la";
+  }
+
+  Colour_mode mode = Mode_none;
+  if (COLORS >= 0x1000000 && THEME_HAVE_EXT_COLORS) {
+    mode = Mode_direct;
+  }
+  if (COLORS >= 256) {
+    mode = Mode_256;
+  }
+  if (mode == Mode_none) {
+    return "term reports < 256 colours (try setting TERM=xterm-256color)";
+  }
+  if (COLOR_PAIRS < Theme_pair_base + Role_count) {
+    return "terminal has too few colour pairs"; // don't know what in this case
+  }
+
+  int c[Theme_slot_count];
+  for (int s = 0; s < Theme_slot_count; ++s) {
+    c[s] = resolve(mode, theme->slot[s]);
+  }
+  int const bg = c[Theme_slot_background];
+
+  // repaint colours?
   ///TODO
-  (void)theme;
-  theme_roles_init_classic();
-  return "Custom themes not yet implemented";
+
+  // one pair per each role
+  for (int i = 0; i < sizeof(map) / sizeof(map[0]); ++i) {
+    int pair = Theme_pair_base + (int)map[i].role;
+    if (!set_pair(pair, c[map[i].fg], c[map[i].bg])) {
+      theme_roles_init_classic();
+      return "init pair failed";
+    }
+    theme_role_attrs[map[i].role] = (attr_t) COLOR_PAIR(pair) | map[i].extra;
+  }
+  return NULL;
+  
+  // (void)theme;
+  // theme_roles_init_classic();
+  // return "Custom themes not yet implemented";
 }
+
+
