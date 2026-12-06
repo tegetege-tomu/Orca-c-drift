@@ -35,17 +35,19 @@ staticni void usage(void) { // clang-format off
 fprintf(stderr,
 "Usage: orca [options] [file]\n\n"
 "General options:\n"
-"    --undo-limit <number>  Set the maximum number of undo steps.\n"
-"                           If you plan to work with large files,\n"
-"                           set this to a low number.\n"
-"                           Default: 100\n"
-"    --initial-size <nxn>   When creating a new grid file, use these\n"
-"                           starting dimensions.\n"
-"    --bpm <number>         Set the tempo (beats per minute).\n"
-"                           Default: 120\n"
-"    --seed <number>        Set the seed for the random function.\n"
-"                           Default: 1\n"
-"    -h or --help           Print this message and exit.\n"
+"    --undo-limit <number>   Set the maximum number of undo steps.\n"
+"                            If you plan to work with large files,\n"
+"                            set this to a low number.\n"
+"                            Default: 100\n"
+"    --initial-size <nxn>    When creating a new grid file, use these\n"
+"                            starting dimensions.\n"
+"    --bpm <number>          Set the tempo (beats per minute).\n"
+"                            Default: 120\n"
+"    --seed <number>         Set the seed for the random function.\n"
+"                            Default: 1\n"
+"    --theme <name|file.svg> Colour theme: a built-in name or a 100r\n"
+"                            style .svg file (needs 256 or truecolor)"
+"    -h or --help            Print this message and exit.\n"
 "\n"
 "OSC/MIDI options:\n"
 "    --strict-timing\n"
@@ -3258,6 +3260,7 @@ enum {
   Argopt_seed,
   Argopt_portmidi_deprecated,
   Argopt_osc_deprecated,
+  Argopt_theme,
 };
 
 int main(int argc, char **argv) {
@@ -3270,6 +3273,7 @@ int main(int argc, char **argv) {
       {"strict-timing", no_argument, 0, Argopt_strict_timing},
       {"bpm", required_argument, 0, Argopt_bpm},
       {"seed", required_argument, 0, Argopt_seed},
+      {"theme", required_argument, 0, Argopt_theme},
       {"portmidi-list-devices", no_argument, 0, Argopt_portmidi_deprecated},
       {"portmidi-output-device", required_argument, 0,
        Argopt_portmidi_deprecated},
@@ -3280,6 +3284,7 @@ int main(int argc, char **argv) {
   int init_seed = 1;
   int init_grid_dim_y = 25, init_grid_dim_x = 57;
   bool explicit_initial_grid_size = false;
+  char const *theme_arg = NULL;
 
   Tui t = {.file_name = NULL}; // Weird because of clang warning
   t.undo_history_limit = 100;
@@ -3340,6 +3345,9 @@ int main(int argc, char **argv) {
     case Argopt_osc_midi_bidule:
       osoput(&t.osc_midi_bidule_path, optarg);
       break;
+    case Argopt_theme:
+      theme_arg = optarg;
+      break;
     case Argopt_strict_timing:
       t.strict_timing = true;
       break;
@@ -3398,7 +3406,16 @@ int main(int argc, char **argv) {
   curs_set(0);             // Hide the terminal cursor
   set_escdelay(1);         // Short delay before triggering escape
   term_util_init_colors(); // Our color init routine
-  theme_roles_init_classic();
+  theme_roles_init_classic(); //classic theme as fallback
+  if (theme_arg) {
+    Theme theme;
+    char const *err = theme_load(theme_arg, &theme);
+    if (!err) {
+      err = theme_apply(&theme);
+    } else if (err) {
+      qmsg_printf_push("Theme", "could not use theme \"%s\":\n%s", theme_arg, err);
+    }
+  }
   ///TODO
   mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
   if (has_mouse()) // no waiting for distinguishing click from press
