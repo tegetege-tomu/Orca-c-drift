@@ -46,7 +46,8 @@ fprintf(stderr,
 "    --seed <number>         Set the seed for the random function.\n"
 "                            Default: 1\n"
 "    --theme <name|file.svg> Colour theme: a built-in name or a 100r\n"
-"                            style .svg file (needs 256 or truecolor)"
+"                            style .svg file (needs 256 or truecolor)\n"
+"                            Built-in theme names: %s\n"
 "    -h or --help            Print this message and exit.\n"
 "\n"
 "OSC/MIDI options:\n"
@@ -60,7 +61,8 @@ fprintf(stderr,
 "        Example: /OSC_MIDI_0/MIDI\n"
 "\n"
 "press '?' during use to see list of keyboard controls"
-"\n"
+"\n", 
+theme_builtin_names
 );} // clang-format on
 
 typedef enum {
@@ -1669,7 +1671,18 @@ static Usz view_to_scrolled_grid(Usz field_len, Usz visual_coord,
 
 ORCA_OK_IF_UNUSED staticni void ged_mouse_event(Ged *a, Usz vis_y, Usz vis_x,
                                                 mmask_t mouse_bstate) {
-  if (mouse_bstate & BUTTON1_RELEASED) {
+  if (mouse_bstate & (BUTTON1_CLICKED | BUTTON1_DOUBLE_CLICKED |
+                      BUTTON1_TRIPLE_CLICKED)) {
+    Usz y = view_to_scrolled_grid(a->field.height, vis_y, a->grid_scroll_y);
+    Usz x = view_to_scrolled_grid(a->field.width, vis_x, a->grid_scroll_x);
+    a->is_mouse_down = false;
+    a->is_mouse_dragging = false;
+    a->ged_cursor.y = y;
+    a->ged_cursor.x = x;
+    a->ged_cursor.h = 1;
+    a->ged_cursor.w = 1;
+    a->is_draw_dirty = true;
+  } else if (mouse_bstate & BUTTON1_RELEASED) {
     // hard-disables tracking, but also disables further mouse stuff.
     // mousemask() with our original parameters seems to work to get into the
     // state we want, though.

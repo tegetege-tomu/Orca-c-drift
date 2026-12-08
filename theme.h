@@ -60,4 +60,4 @@ char const *theme_load(char const *name_path, Theme *out);
 char const *theme_apply(Theme const *theme);
 
 // List the available themes
-extern char const theme_builtin[]; //extern and in .c
+extern char const theme_builtin_names[]; //extern and in .c

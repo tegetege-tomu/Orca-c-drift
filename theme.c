@@ -1,5 +1,6 @@
 #include "term_util.h"
 #include "theme.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -118,7 +119,7 @@ static bool parse_hex_colour(char const *s, Theme_rgb *out) {
 
 // find the element whose id is exactly `name` then its fill attribute
 static bool svg_find_fill(char const *doc, char const *name, Theme_rgb *out) {
-  int namelen = strlen(name);
+  size_t namelen = strlen(name);
   for (char const *p = doc; (p = strstr(p, "id=")) != NULL; p += 3) {
     char q = p[3];
     if (q != '"' && q != '\'') {
@@ -255,13 +256,13 @@ static bool set_pair(int pair, int fg, int bg) {
 
 enum { Theme_pair_base = 128 };
 
-// like makeTheme() from Elektron
-struct {
+// like makeTheme() from Electron
+static const struct {
   Role role;
   Theme_slot fg;
   Theme_slot bg;
   attr_t extra;
-} static const map[] = {
+} map[] = {
   {Role_glyph, Theme_slot_f_high, Theme_slot_background, A_bold},
   {Role_operator, Theme_slot_f_low, Theme_slot_b_med, A_normal},
   {Role_input, Theme_slot_b_high, Theme_slot_background, A_normal},
@@ -321,7 +322,7 @@ char const *theme_apply(Theme const *theme) {
   }
     
   // one pair per each role
-  for (int i = 0; i < sizeof(map) / sizeof(map[0]); ++i) {
+  for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); ++i) {
     int pair = Theme_pair_base + (int)map[i].role;
     if (!set_pair(pair, c[map[i].fg], c[map[i].bg])) {
       theme_roles_init_classic();
